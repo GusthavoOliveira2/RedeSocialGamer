@@ -229,6 +229,7 @@
 
     .jogo-card {
         display: flex;
+        flex-direction: column;
         align-items: flex-start;
         gap: 15px;
         padding: 15px;
@@ -566,7 +567,6 @@
                         {% endif %}
 
                         <h3>{{ amigo.usuario.username }}</h3>
-                        <p>✅ Amizade aceita</p>
 
                         <a href="{% url 'perfil' amigo.id %}" class="btn-perfil">
                             Ver perfil
