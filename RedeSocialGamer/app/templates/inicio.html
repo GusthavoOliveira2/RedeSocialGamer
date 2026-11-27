@@ -381,6 +381,48 @@
         overflow-wrap: anywhere;
     }
 
+    .comentario-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+    .comentario-acoes button {
+        border: 1px solid rgba(139, 92, 246, 0.35);
+        border-radius: 7px;
+        padding: 6px 10px;
+        color: #e9d5ff;
+        background: #21183b;
+        cursor: pointer;
+        font-size: 12px;
+    }
+
+    .comentario-acoes .btn-apagar-comentario {
+        color: #fecaca;
+        border-color: rgba(239, 68, 68, 0.4);
+        background: #351b27;
+    }
+
+    .form-editar-comentario {
+        display: none;
+        margin-top: 10px;
+    }
+
+    .form-editar-comentario.aberto {
+        display: flex;
+        gap: 8px;
+    }
+
+    .form-editar-comentario input {
+        flex: 1;
+        min-width: 0;
+        padding: 9px 11px;
+        border: 1px solid #35354d;
+        border-radius: 8px;
+        background: #0e0e1b;
+        color: white;
+    }
     .sem-comentarios {
         color: #85859d;
         font-size: 13px;
@@ -852,7 +894,57 @@
                         </strong>
 
                         <p>{{ comentario.texto }}</p>
+                        {% if user.is_authenticated and comentario.autor == user.perfil or user.is_superuser %}
+                            <div class="comentario-acoes">
 
+                                <button type="button"
+                                        onclick="alternarEdicaoComentario('{{ comentario.id }}')">
+                                    ✏️ Editar
+                                </button>
+
+                                <form method="POST"
+                                    action="{% url 'excluir_comentario' comentario.id %}"
+                                    onsubmit="return confirm('Tem certeza que deseja excluir este comentário?');">
+
+                                    {% csrf_token %}
+                                    <input type="hidden" name="origem" value="inicio">
+
+                                    <button type="submit" class="btn-apagar-comentario">
+                                        🗑️ Excluir
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                            <form method="POST"
+                                action="{% url 'editar_comentario' comentario.id %}"
+                                id="editar-comentario-{{ comentario.id }}"
+                                class="form-editar-comentario">
+
+                                {% csrf_token %}
+
+                                <input type="hidden" name="origem" value="inicio">
+
+                                <input type="text"
+                                    name="texto"
+                                    value="{{ comentario.texto }}"
+                                    maxlength="2000"
+                                    required>
+
+                                <button type="submit" class="btn-publicacao">
+                                    Salvar
+                                </button>
+
+                                <button type="button"
+                                        class="btn-publicacao"
+                                        onclick="alternarEdicaoComentario('{{ comentario.id }}')">
+                                    Cancelar
+                                </button>
+
+                            </form>
+
+                        {% endif %}
                     </div>
 
                 {% empty %}
@@ -948,6 +1040,13 @@
             formulario.classList.toggle('aberto');
         }
 
+    }
+    function alternarEdicaoComentario(id) {
+        const formulario = document.getElementById('editar-comentario-' + id);
+
+        if (formulario) {
+            formulario.classList.toggle('aberto');
+        }
     }
 
 </script>

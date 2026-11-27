@@ -676,3 +676,92 @@ def excluir_bio(request):
     perfil_atual.save(update_fields=['bio'])
 
     return redirect('perfil', id=perfil_atual.id)
+
+# EDITAR COMENTÁRIO
+@login_required
+@require_POST
+def editar_comentario(request, comentario_id):
+    perfil_atual = obter_perfil(request.user)
+    comentario = get_object_or_404(Comentario, id=comentario_id)
+
+    if comentario.autor != perfil_atual and not request.user.is_superuser:
+        messages.error(request, 'Você não tem permissão para editar este comentário.')
+        return redirect('inicio')
+
+    texto = request.POST.get('texto', '').strip()
+
+    if not texto:
+        messages.error(request, 'O comentário não pode ficar vazio.')
+    else:
+        comentario.texto = texto
+        comentario.save(update_fields=['texto'])
+        messages.success(request, 'Comentário atualizado com sucesso!')
+
+    origem = request.POST.get('origem', 'inicio')
+    if origem == 'perfil':
+        return redirect('perfil', id=comentario.publicacao.autor.id)
+    return redirect('inicio')
+
+
+# EXCLUIR COMENTÁRIO
+@login_required
+@require_POST
+def excluir_comentario(request, comentario_id):
+    perfil_atual = obter_perfil(request.user)
+    comentario = get_object_or_404(Comentario, id=comentario_id)
+
+    if comentario.autor != perfil_atual and not request.user.is_superuser:
+        messages.error(request, 'Você não tem permissão para excluir este comentário.')
+        return redirect('inicio')
+
+    publicacao = comentario.publicacao
+    autor_comentario = comentario.autor
+    comentario.delete()
+
+    # Remove os 3 pontos recebidos pela criação do comentário.
+    autor_comentario.adicionar_pontos(-3)
+
+    messages.success(request, 'Comentário excluído com sucesso!')
+
+    origem = request.POST.get('origem', 'inicio')
+    if origem == 'perfil':
+        return redirect('perfil', id=publicacao.autor.id)
+    return redirect('inicio')
+
+@login_required
+@require_POST
+def editar_perfil(request, id):
+    jogador = get_object_or_404(Perfil, id=id)
+
+    # Permitir que o usuário edite somente o próprio perfil
+    if request.user.id != jogador.usuario.id:
+        messages.error(request, 'Você não tem permissão para editar este perfil.')
+        return redirect('perfil', id=id)
+
+    novo_nome = request.POST.get('username', '').strip()
+    nova_foto = request.FILES.get('foto')
+
+    # Verificar se o nome foi preenchido
+    if not novo_nome:
+        messages.error(request, 'O nome de usuário não pode ficar vazio.')
+        return redirect('perfil', id=id)
+
+    # Verificar se o nome já está sendo utilizado
+    if User.objects.filter(username__iexact=novo_nome).exclude(
+        id=request.user.id
+    ).exists():
+        messages.error(request, 'Este nome de usuário já está em uso.')
+        return redirect('perfil', id=id)
+
+    # Atualizar nome
+    jogador.usuario.username = novo_nome
+    jogador.usuario.save()
+
+    # Atualizar foto, caso uma nova tenha sido enviada
+    if nova_foto:
+        jogador.foto = nova_foto
+        jogador.save()
+
+    messages.success(request, 'Perfil atualizado com sucesso!')
+
+    return redirect('perfil', id=id)

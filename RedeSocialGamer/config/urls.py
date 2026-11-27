@@ -147,6 +147,22 @@ urlpatterns = [
         views.excluir_jogo,
         name='excluir_jogo'
     ),
+     path(
+        'comentario/<int:comentario_id>/editar/',
+        views.editar_comentario,
+        name='editar_comentario'
+    ),
+
+    path(
+        'comentario/<int:comentario_id>/excluir/',
+        views.excluir_comentario,
+        name='excluir_comentario'
+    ),
+    path(
+    'perfil/<int:id>/editar/',
+    views.editar_perfil,
+    name='editar_perfil'
+),
 ]
 if settings.DEBUG:
     urlpatterns += static(
