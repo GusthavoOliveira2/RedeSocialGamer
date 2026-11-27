@@ -163,6 +163,11 @@ urlpatterns = [
     views.editar_perfil,
     name='editar_perfil'
 ),
+path(
+    'perfil/<int:id>/excluir/',
+    views.excluir_perfil,
+    name='excluir_perfil'
+),
 ]
 if settings.DEBUG:
     urlpatterns += static(

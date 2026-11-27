@@ -519,6 +519,21 @@
         color: #d8b4fe;
         cursor: pointer;
     }
+    .btn-excluir-perfil {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 8px;
+    background: #dc2626;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    }
+
+    .btn-excluir-perfil:hover {
+        background: #991b1b;
+        transform: translateY(-2px);
+    }
 </style>
 {% endblock %}
 
@@ -611,6 +626,24 @@
 
             </form>
 
+        {% endif %}
+        {% if request.user.is_authenticated and request.user.id == jogador.usuario.id %}
+            <button
+                type="button"
+                class="btn-excluir-perfil"
+                onclick="confirmarExclusaoPerfil()"
+            >
+                🗑️ Excluir meu perfil
+            </button>
+
+            <form
+                method="POST"
+                action="{% url 'excluir_perfil' jogador.id %}"
+                id="formExcluirPerfil"
+                style="display: none;"
+            >
+                {% csrf_token %}
+            </form>
         {% endif %}
     </section>
 
@@ -993,6 +1026,15 @@
 
         if (formulario) {
             formulario.classList.toggle('aberto');
+        }
+    }
+    function confirmarExclusaoPerfil() {
+        const confirmar = confirm(
+            'Tem certeza de que deseja excluir seu perfil? Essa ação não poderá ser desfeita!'
+        );
+
+        if (confirmar) {
+            document.getElementById('formExcluirPerfil').submit();
         }
     }
 </script>

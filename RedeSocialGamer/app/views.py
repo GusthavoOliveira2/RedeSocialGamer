@@ -765,3 +765,20 @@ def editar_perfil(request, id):
     messages.success(request, 'Perfil atualizado com sucesso!')
 
     return redirect('perfil', id=id)
+
+@login_required
+@require_POST
+def excluir_perfil(request, id):
+    jogador = get_object_or_404(Perfil, id=id)
+
+    # O usuário só pode excluir a própria conta
+    if request.user.id != jogador.usuario.id:
+        messages.error(request, 'Você não tem permissão para excluir este perfil.')
+        return redirect('perfil', id=id)
+
+    usuario = request.user
+    logout(request)
+    usuario.delete()
+
+    messages.success(request, 'Sua conta foi excluída com sucesso!')
+    return redirect('inicio')
